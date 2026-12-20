@@ -224,7 +224,9 @@ test('web chat: refusals before the run are written to the journal', async () =>
   const lines = readFileSync(join(directory, 'journal.jsonl'), 'utf8').trim().split('\n').map(line => JSON.parse(line));
   expect(lines.map(line => [line.stage, line.rule])).toEqual([['refused_before_run', 'identity.assignment'], ['refused_before_run', 'live']]);
   expect(lines.map(line => line.safr)).toEqual([{ outcome: 'deny', decidedBy: 'agent_identity' }, { outcome: 'deny', decidedBy: 'disposition_engine' }]);
-  expect(statSync(join(directory, 'journal.jsonl')).mode & 0o777).toBe(0o600);
+  if (process.platform !== 'win32') {
+    expect(statSync(join(directory, 'journal.jsonl')).mode & 0o777).toBe(0o600);
+  }
 });
 test('web chat: a turn whose page has already gone asks for no provider choice and buys nothing', async () => {
   const { chat } = await webChat([

@@ -134,10 +134,16 @@ test('records carry verified public context, without keys or signatures', async 
 });
 test('company initialization protects local files and never overwrites keys', async () => {
   const directory = join(temporaryFolder('company-test-'), 'company'); initializeCompany(directory);
-  expect(statSync(directory).mode & 0o777).toBe(0o700); expect(statSync(join(directory, 'agent.json')).mode & 0o777).toBe(0o600);
-  const initial = readFileSync(join(directory, 'agent.json'), 'utf8'); expect(() => initializeCompany(directory)).toThrow('already exists');
-  expect(readFileSync(join(directory, 'agent.json'), 'utf8')).toBe(initial);
-  const s = await setup(); const identity = loadIdentity(directory, join(directory, 'employee.json'), join(directory, 'agent.json'), s.binding);
+  const agent = join(directory, 'agent.json');
+  // Windows ACLs aren't represented by POSIX mode bits.
+  if (process.platform !== 'win32') {
+    expect(statSync(directory).mode & 0o777).toBe(0o700);
+    expect(statSync(agent).mode & 0o777).toBe(0o600);
+  }
+  const initial = readFileSync(agent, 'utf8');
+  expect(() => initializeCompany(directory)).toThrow('already exists');
+  expect(readFileSync(agent, 'utf8')).toBe(initial);
+  const s = await setup(); const identity = loadIdentity(directory, join(directory, 'employee.json'), agent, s.binding);
   expect(identity.check(s.binding).employeeId).toBe('analyst');
   const registry = JSON.parse(readFileSync(join(directory, 'company.json'), 'utf8')); registry.agents['research-agent'].active = false;
   writeFileSync(join(directory, 'company.json'), JSON.stringify(registry)); expect(() => identity.check(s.binding)).toThrow('revoked');
