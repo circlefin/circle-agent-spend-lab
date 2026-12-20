@@ -260,12 +260,14 @@ bun run eval --service blockrun --offline
 bun run eval --service _template --offline
 ```
 
-| Check (November 11, 2026, fresh install) | Result |
+| Check (December 20, 2026, Windows, Bun 1.2.17) | Result |
 | --- | ---: |
-| Type checking and tests | 137 tests passed |
+| Type checking and tests | 142 tests passed |
 | Company-agent walkthrough | 9/9 |
 | BlockRun.AI fixture, offline cases | 11/11 |
 | Template seller, offline cases | 11/11 |
+
+The file tests check credential reuse, overwrite protection and journal contents on every platform. They also check POSIX file modes outside Windows. Windows ACLs are not tested.
 
 The tests cover the real agent loop, identity forgery and revocation, delayed approvals, concurrent reservations, depleted funds, price changes, uncertain payments, seller errors after payment, instructions injected into seller answers, and purchases reported wrongly or not at all. Offline checks verify mechanisms and scoring, not model intelligence.
 
